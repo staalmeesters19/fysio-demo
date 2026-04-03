@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fysiotherapie Intake</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── FORM SCREEN ── */
+    #form-screen {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.12);
+      padding: 40px;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    #form-screen .logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    #form-screen .logo h1 {
+      font-size: 22px;
+      color: #075E54;
+      font-weight: 700;
+    }
+
+    #form-screen .logo p {
+      font-size: 13px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .required-note {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 20px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #333;
+      background: #fafafa;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #25D366;
+      background: white;
+    }
+
+    .form-group textarea {
+      height: 100px;
+      resize: vertical;
+    }
+
+    .form-group select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      background: #075E54;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+
+    .submit-btn:hover { background: #054d44; }
+    .submit-btn:disabled { background: #aaa; cursor: not-allowed; }
+
+    /* ── CHAT SCREEN ── */
+    #chat-screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      max-width: 480px;
+      height: 620px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+    }
+
+    .chat-header {
+      background: #075E54;
+      color: white;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .chat-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #25D366;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .chat-header-info h2 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .chat-header-info p {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-top: 1px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      background: #ECE5DD;
+      padding: 16px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .message {
+      display: flex;
+      flex-direction: column;
+      max-width: 78%;
+    }
+
+    .message.assistant { align-self: flex-start; }
+    .message.user { align-self: flex-end; }
+
+    .bubble {
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+      position: relative;
+    }
+
+    .message.assistant .bubble {
+      background: white;
+      color: #111;
+      border-radius: 4px 12px 12px 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .message.user .bubble {
+      background: #DCF8C6;
+      color: #111;
+      border-radius: 12px 4px 12px 12px;
+    }
+
+    .bubble a {
+      color: #075E54;
+      word-break: break-all;
+    }
+
+    .msg-time {
+      font-size: 11px;
+      color: #999;
+      margin-top: 3px;
+      padding: 0 4px;
+    }
+
+    .message.user .msg-time { text-align: right; }
+
+    /* Typing indicator */
+    .typing-indicator {
+      display: none;
+      align-self: flex-start;
+    }
+
+    .typing-indicator .bubble {
+      background: white;
+      border-radius: 4px 12px 12px 12px;
+      padding: 12px 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .typing-dots span {
+      width: 8px;
+      height: 8px;
+      background: #aaa;
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+    }
+
+    /* Input area */
+    .chat-input-area {
+      background: #f0f0f0;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    #message-input {
+      flex: 1;
+      background: white;
+      border: none;
+      border-radius: 24px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      resize: none;
+      max-height: 100px;
+      overflow-y: auto;
+    }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      background: #075E54;
+      border: none;
+      border-radius: 50%;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .send-btn:hover { background: #054d44; }
+    .send-btn:disabled { background: #aaa; cursor: not-allowed; }
+
+    .send-btn svg { width: 20px; height: 20px; }
+  </style>
+</head>
+<body>
+
+  <!-- SCHERM 1: INTAKE FORMULIER -->
+  <div id="form-screen">
+    <div class="logo">
+      <h1>Fysiotherapie Intake</h1>
+      <p>Vul uw gegevens in en wij nemen direct contact op</p>
+    </div>
+
+    <p class="required-note">Velden gemarkeerd met * zijn verplicht</p>
+
+    <form id="intake-form">
+      <div class="form-group">
+        <label for="naam">Uw naam *</label>
+        <input type="text" id="naam" name="naam" required placeholder="Voor- en achternaam">
+      </div>
+
+      <div class="form-group">
+        <label for="woonplaats">Uw woonplaats *</label>
+        <input type="text" id="woonplaats" name="woonplaats" required placeholder="Stad of gemeente">
+      </div>
+
+      <div class="form-group">
+        <label for="emailadres">Uw emailadres *</label>
+        <input type="email" id="emailadres" name="emailadres" required placeholder="naam@voorbeeld.nl">
+      </div>
+
+      <div class="form-group">
+        <label for="telefoonnummer">Uw telefoonnummer *</label>
+        <input type="tel" id="telefoonnummer" name="telefoonnummer" required placeholder="06 12345678">
+      </div>
+
+      <div class="form-group">
+        <label for="klacht">Ik heb last van *</label>
+        <textarea id="klacht" name="klacht" required placeholder="Beschrijf uw klacht zo duidelijk mogelijk..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="vestiging">Kies een vestiging *</label>
+        <select id="vestiging" name="vestiging" required>
+          <option value="">— Kies een optie —</option>
+          <option value="Amsterdam Centrum">Amsterdam Centrum</option>
+          <option value="Amsterdam Zuid">Amsterdam Zuid</option>
+          <option value="Amsterdam Noord">Amsterdam Noord</option>
+          <option value="Amstelveen">Amstelveen</option>
+        </select>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submit-btn">Verzenden</button>
+    </form>
+  </div>
+
+  <!-- SCHERM 2: WHATSAPP CHAT -->
+  <div id="chat-screen">
+    <div class="chat-header">
+      <div class="chat-avatar">💪</div>
+      <div class="chat-header-info">
+        <h2>Fysio Assistent</h2>
+        <p id="chat-subheader">Online</p>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+      <div class="typing-indicator" id="typing-indicator">
+        <div class="bubble">
+          <div class="typing-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <textarea id="message-input" placeholder="Typ een bericht..." rows="1"></textarea>
+      <button class="send-btn" id="send-btn" disabled>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let patientInfo = {};
+    let messages = [];
+    let isWaiting = false;
+
+    const formScreen = document.getElementById('form-screen');
+    const chatScreen = document.getElementById('chat-screen');
+    const chatMessages = document.getElementById('chat-messages');
+    const typingIndicator = document.getElementById('typing-indicator');
+    const messageInput = document.getElementById('message-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    // Linkify: maak URLs klikbaar
+    function linkify(text) {
+      const urlPattern = /(https?:\/\/[^\s]+)/g;
+      return text.replace(urlPattern, url => `<a href="${url}" target="_blank" rel="noopener">${url}</a>`);
+    }
+
+    function getTime() {
+      return new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function appendMessage(role, content) {
+      // Verwijder typing indicator tijdelijk
+      typingIndicator.remove();
+
+      const div = document.createElement('div');
+      div.className = `message ${role}`;
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = linkify(content.replace(/\n/g, '<br>'));
+
+      const time = document.createElement('div');
+      time.className = 'msg-time';
+      time.textContent = getTime();
+
+      div.appendChild(bubble);
+      div.appendChild(time);
+      chatMessages.appendChild(div);
+
+      // Typing indicator terug aan het einde
+      chatMessages.appendChild(typingIndicator);
+
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function showTyping() {
+      typingIndicator.style.display = 'flex';
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function hideTyping() {
+      typingIndicator.style.display = 'none';
+    }
+
+    function wait(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function callAPI() {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages, patientInfo })
+      });
+
+      if (!response.ok) {
+        throw new Error('API fout');
+      }
+
+      const data = await response.json();
+      return data.reply;
+    }
+
+    async function sendFirstMessage() {
+      isWaiting = true;
+      showTyping();
+
+      try {
+        const reply = await callAPI();
+        hideTyping();
+        messages.push({ role: 'assistant', content: reply });
+        appendMessage('assistant', reply);
+      } catch (err) {
+        hideTyping();
+        appendMessage('assistant', 'Sorry, er ging iets mis. Probeer het opnieuw.');
+      }
+
+      isWaiting = false;
+      sendBtn.disabled = false;
+    }
+
+    async function sendMessage() {
+      const text = messageInput.value.trim();
+      if (!text || isWaiting) return;
+
+      messageInput.value = '';
+      messageInput.style.height = 'auto';
+      sendBtn.disabled = true;
+      isWaiting = true;
+
+      messages.push({ role: 'user', content: text });
+      appendMessage('user', text);
+      showTyping();
+
+      try {
+        const [reply] = await Promise.all([callAPI(), wait(10000)]);
+        hideTyping();
+        messages.push({ role: 'assistant', content: reply });
+        appendMessage('assistant', reply);
+      } catch (err) {
+        hideTyping();
+        appendMessage('assistant', 'Sorry, er ging iets mis. Probeer het opnieuw.');
+      }
+
+      isWaiting = false;
+      sendBtn.disabled = false;
+      messageInput.focus();
+    }
+
+    // Form submit
+    document.getElementById('intake-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      patientInfo = {
+        naam: document.getElementById('naam').value.trim(),
+        woonplaats: document.getElementById('woonplaats').value.trim(),
+        emailadres: document.getElementById('emailadres').value.trim(),
+        telefoonnummer: document.getElementById('telefoonnummer').value.trim(),
+        klacht: document.getElementById('klacht').value.trim(),
+        vestiging: document.getElementById('vestiging').value
+      };
+
+      // Overgang naar chat
+      formScreen.style.display = 'none';
+      chatScreen.style.display = 'flex';
+
+      // Voornaam in header
+      const voornaam = patientInfo.naam.split(' ')[0];
+      document.getElementById('chat-subheader').textContent = `Online • ${voornaam}`;
+
+      sendFirstMessage();
+    });
+
+    // Verstuur bij Enter (Shift+Enter voor nieuwe regel)
+    messageInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // Auto-resize textarea
+    messageInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+      sendBtn.disabled = !this.value.trim() || isWaiting;
+    });
+
+    sendBtn.addEventListener('click', sendMessage);
+  </script>
+</body>
+</html>
